@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sunday With You 💖</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+        }
+
+        .slider {
+            display: flex;
+            width: 300%;
+            height: 100vh;
+            transition: transform 1s ease-in-out;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100vh;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+        }
+
+        h1 { font-size: 40px; margin-bottom: 10px; }
+        h2 { font-weight: normal; }
+
+        input {
+            padding: 12px;
+            width: 260px;
+            border-radius: 25px;
+            border: none;
+            margin: 10px;
+            outline: none;
+            text-align: center;
+        }
+
+        button {
+            padding: 12px 25px;
+            border-radius: 25px;
+            border: none;
+            background: red;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin: 5px;
+        }
+
+        button:hover {
+            transform: scale(1.1);
+            background: darkred;
+        }
+
+        .quote-slide {
+            background: linear-gradient(45deg, #ff758c, #ff7eb3);
+        }
+
+        .proposal-slide {
+            background: linear-gradient(45deg, #ff4e50, #fc913a);
+        }
+
+        .quote-text {
+            font-size: 28px;
+            min-height: 60px;
+        }
+
+        .heart {
+            position: absolute;
+            bottom: -20px;
+            animation: floatUp 5s linear infinite;
+        }
+
+        @keyframes floatUp {
+            from { transform: translateY(0); opacity: 1; }
+            to { transform: translateY(-800px); opacity: 0; }
+        }
+
+        #noBtn {
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Music player & toggle button -->
+<audio id="bgMusic"></audio>
+<button onclick="toggleMusic()" 
+style="position:fixed; top:20px; right:20px; z-index:1000; background:white; color:red;">
+🎵 Music
+</button>
+
+<div class="slider" id="slider">
+
+    <!-- Slide 1 -->
+    <div class="slide">
+        <h1>💖 Sunday Visit Queries 💖</h1>
+        <h2>What would you like to do on Sunday?</h2>
+        <input type="text" id="answerInput" placeholder="Type your answer...">
+        <br>
+        <button onclick="showQuote()">Submit 💌</button>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="slide quote-slide">
+        <h1>💌 A Message For You 💌</h1>
+        <div class="quote-text" id="quoteText"></div>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="slide proposal-slide">
+        <h1>💍 Will You Always Choose Me? 💍</h1>
+        <div>
+            <button onclick="yesClicked()">Yes 💖</button>
+            <button id="noBtn" onmouseover="moveNo()">No 😜</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+/* ================= QUOTES ================= */
+let quotes = [
+    "I always love you ❤️",
+    "Things will get better with time 💕",
+    "My chérie amour, please don’t leave me 💓",
+    "Let’s build a beautiful future together 💍",
+    "You are my favorite person in the world 💖"
+];
+
+let count = 0;
+
+/* ================= MUSIC SYSTEM ================= */
+let songs = [
+    "my-cherie-amour.mp3",  // Stevie Wonder
+    "come-back.mp3"          // Fairsteps
+];
+
+let music = document.getElementById("bgMusic");
+let currentSong = 0;
+let musicStarted = false;
+
+function startMusic() {
+    if (!musicStarted) {
+        music.src = songs[0];
+        music.volume = 0;
+        music.play();
+        fadeIn();
+        musicStarted = true;
+    }
+}
+
+function switchSong() {
+    fadeOut(() => {
+        currentSong = 1;
+        music.src = songs[currentSong];
+        music.play();
+        fadeIn();
+    });
+}
+
+function fadeIn() {
+    let vol = 0;
+    let fade = setInterval(() => {
+        if (vol < 1) {
+            vol += 0.05;
+            music.volume = vol;
+        } else {
+            clearInterval(fade);
+        }
+    }, 200);
+}
+
+function fadeOut(callback) {
+    let vol = music.volume;
+    let fade = setInterval(() => {
+        if (vol > 0) {
+            vol -= 0.05;
+            music.volume = vol;
+        } else {
+            clearInterval(fade);
+            callback();
+        }
+    }, 200);
+}
+
+function toggleMusic() {
+    if (music.paused) {
+        music.play();
+    } else {
+        music.pause();
+    }
+}
+
+/* ================= SLIDES ================= */
+function showQuote() {
+    let input = document.getElementById("answerInput").value;
+    if (input === "") return;
+
+    startMusic(); // Start music on first submit
+
+    let message = quotes[count % quotes.length] + " " + input + " 💖";
+    typeWriter(message);
+
+    document.getElementById("slider").style.transform = "translateX(-100%)";
+    count++;
+
+    setTimeout(() => {
+        document.getElementById("slider").style.transform = "translateX(-200%)";
+        switchSong(); // Switch to Come Back on proposal slide
+    }, 5000);
+}
+
+function typeWriter(text) {
+    let i = 0;
+    let speed = 50;
+    let quoteText = document.getElementById("quoteText");
+    quoteText.innerHTML = "";
+
+    function typing() {
+        if (i < text.length) {
+            quoteText.innerHTML += text.charAt(i);
+            i++;
+            setTimeout(typing, speed);
+        }
+    }
+    typing();
+}
+
+function yesClicked() {
+    alert("Yayyy!! You are mine forever 💖🥰");
+}
+
+function moveNo() {
+    let btn = document.getElementById("noBtn");
+    btn.style.position = "absolute";
+    btn.style.left = Math.random() * window.innerWidth + "px";
+    btn.style.top = Math.random() * window.innerHeight + "px";
+}
+
+/* Floating hearts */
+setInterval(() => {
+    let heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random() * window.innerWidth + "px";
+    heart.style.fontSize = (Math.random() * 20 + 15) + "px";
+    document.body.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 5000);
+}, 300);
+</script>
+
+</body>
+  </html>
